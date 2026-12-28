@@ -26,7 +26,7 @@ except ImportError:
     logger.warning("Using placeholder application configuration for AboutDialog.")
     APP_NAME = "Sparcnyx"
     APP_VERSION = "0.1.0-alpha"
-    APP_AUTHORS = "Team404 AI Developers"
+    APP_AUTHORS = "Team404 (Raj Pandya, Soham Panchal, Megh Raval)"
     APP_YEAR = "2024-2025"
     APP_DESCRIPTION = (
         "Sparcnyx is an advanced analysis software for "
@@ -35,8 +35,7 @@ except ImportError:
         "elemental identification, quantitative analysis, 2D elemental mapping, "
         "and advanced chemometrics."
     )
-    GITHUB_URL = "https://github.com/your_org/Team404_LIBS_Analysis" # Placeholder
-    LICENSE_NAME = "[Your License Name Here]" # Placeholder
+    GITHUB_URL = "https://github.com/TheTeam404/Sparcnyx-1.1"
 
 # --- Version Information ---
 PYTHON_VERSION = platform.python_version()
@@ -107,7 +106,7 @@ class AboutDialog(QDialog):
         """
         
         project_link_html = f"<a href='{GITHUB_URL}'>Project Repository</a>"
-        license_info_html = f"This software is provided under the {LICENSE_NAME} license."
+        license_info_html = "Licence: not chosen yet. Please ask the authors before reusing the code."
 
         # Using f-strings for easier construction
         html_content = f"""

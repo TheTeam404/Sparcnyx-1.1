@@ -13,7 +13,7 @@ import logging
 # Central place for the application version.
 # Can be updated by build scripts or manually.
 __version__ = "0.1.0-alpha"
-__author__ = "Team404 AI Developers & Contributors"
+__author__ = "Team404 (Raj Pandya, Soham Panchal, Megh Raval)"
 __app_name__ = "SpectraMapper Pro"
 __org_name__ = "Team404"
 

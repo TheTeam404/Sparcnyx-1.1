@@ -9,7 +9,7 @@ APP_NAME: str = "Sparcnyx"
 APP_VERSION: str = "0.1.0-alpha" # Should match version in about_dialog, setup.py, etc.
 ORG_NAME: str = "Team404" # For QSettings, config paths
 APP_COPYRIGHT_YEAR: str = "2024-2025"
-APP_AUTHORS: str = "Team404 AI Developers & Contributors"
+APP_AUTHORS: str = "Team404 (Raj Pandya, Soham Panchal, Megh Raval)"
 
 
 # --- File Extensions and Types ---
