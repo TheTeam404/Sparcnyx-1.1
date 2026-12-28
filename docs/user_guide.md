@@ -1,5 +1,7 @@
 # SpectraMapper Pro - User Guide
 
+> **Note:** This guide describes the full design. Some parts are only planned, such as the Hampel, rubberband and SNIP methods. See the [README](../README.md) for what works today.
+
 Welcome to SpectraMapper Pro, your comprehensive solution for Laser-Induced Breakdown Spectroscopy (LIBS) data analysis. This guide will help you understand the features and workflow of the software.
 
 ## Table of Contents

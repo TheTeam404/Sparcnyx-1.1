@@ -1,98 +1,75 @@
-# SpectraMapper Pro (Team404 LIBS Analysis Software) - Version 0.1.0-alpha
+# SpectraMapper Pro
 
-SpectraMapper Pro is a desktop software application designed for advanced analysis of Laser-Induced Breakdown Spectroscopy (LIBS) data. It aims to provide scientists, researchers, and technicians with a comprehensive suite of tools for importing, processing, analyzing, and visualizing LIBS spectra and generating elemental maps.
+Desktop software for analysing Laser-Induced Breakdown Spectroscopy (LIBS) spectra, by Team404: Raj Pandya, Soham Panchal and Megh Raval. It is written in Python with PyQt5.
 
-## Core Philosophy
+Version 0.1.0-alpha. It is a student project and still in development.
 
-*   **Modularity:** Clear separation of UI, core logic, and data management.
-*   **User-Centric:** Intuitive workflow, visual feedback, and contextual help.
-*   **Accuracy & Robustness:** Careful algorithm implementation with error handling.
-*   **Performance:** Optimized processing, with threading for long operations.
-*   **Extensibility:** Designed for future additions of new modules or techniques.
-*   **Data Integrity & Reproducibility:** Reliable data handling and saving of configurations.
+## What works today
 
-## Key Features (Planned/In Development)
+Everything here is covered by the automated tests, using synthetic spectra. It has not been checked for accuracy on real samples.
 
-*   **Project Management:** Create, load, and save LIBS analysis projects.
-*   **Data Import:** Support for various text-based spectral formats (.txt, .csv, .asc) with configurable parsing.
-*   **Spectral Preprocessing:**
-    *   Cosmic Ray/Spike Removal (Median filter, Hampel)
-    *   Baseline Correction (Polynomial, ALS, Wavelet, Rubberband, SNIP)
-    *   Smoothing/Noise Reduction (Savitzky-Golay, Moving Average, Median, Gaussian)
-    *   Normalization (Max Intensity, Area, SNV, MSC)
-    *   Live preview of preprocessing effects.
-*   **Peak Analysis & Fitting:**
-    *   Peak Detection (Derivative-based, SciPy `find_peaks`)
-    *   Voigt Profile Fitting for detected peaks.
-    *   Table display of peak parameters (detected and fitted).
-*   **Elemental Identification:**
-    *   Matching peaks against user-provided spectral line databases (SQLite or CSV collections).
-    *   **No NIST database scraping included.** User must provide their own database files.
-    *   (Optional) Online NIST ASD search via `astroquery` if installed.
-    *   Display of potential elemental matches with relevant atomic data.
-*   **Quantitative Analysis & Plasma Diagnostics:**
-    *   Boltzmann Plot for plasma temperature (T<sub>e</sub>) estimation.
-    *   (Future) Saha-Boltzmann plots, Calibration Curves.
-*   **2D Elemental Mapping:**
-    *   Import spectral datasets for mapping (folder of files or aggregate file).
-    *   User-defined map dimensions and coordinate assignment.
-    *   Batch preprocessing of map data.
-    *   Line intensity quantification (peak height, area, fit parameters).
-    *   Visualization of 2D elemental maps (heatmaps/false-color).
-    *   Interactive map: click to view spectrum at a point.
-    *   Export map data and images.
-*   **Advanced Chemometrics (Scikit-learn based):**
-    *   Automated preprocessing pipeline for chemometric input.
-    *   Principal Component Analysis (PCA) with scores and loadings plots.
-    *   Framework for Partial Least Squares Regression (PLS-R).
-    *   Framework for Classification models (PLS-DA, SVM, k-NN).
-*   **Graphical User Interface (GUI):**
-    *   Modern, intuitive interface built with PyQt5/PySide6.
-    *   Tab-based organization of functionalities.
-    *   Interactive and exportable plots (Matplotlib).
-    *   Progress indicators for long operations.
+* **Import** of two-column text spectra (`.txt`, `.csv`, `.asc`), and saving and loading projects.
+* **Preprocessing:** baseline correction (asymmetric least squares, polynomial), smoothing (Savitzky-Golay, moving average, median, Gaussian), spike removal with a median filter, and normalisation (maximum, area, SNV). Wavelet denoising needs the optional `pywavelets` package.
+* **Peaks:** detection with SciPy, and Voigt fits that give position, height, width and area.
+* **Element matching** of peaks against one or more line databases you supply, as SQLite or CSV files. You choose which column is which.
+* **Boltzmann plot** for plasma temperature. It assumes local thermodynamic equilibrium and optically thin lines.
+* **2D element maps** from a folder of spectra, using peak height, peak area or a Voigt fit. Maps in one HDF5 layout also load, with the optional `h5py` package.
+* **Chemometrics** with scikit-learn: PCA, PLS regression, and LDA, SVM, k-NN and random forest classifiers.
 
-## Target User
+## Known limits
 
-Scientists, researchers, and technicians working with LIBS data for material analysis, elemental composition, process control, and general research.
+* The online NIST search needs the optional `astroquery` package. It has not been checked against the live NIST server.
+* PLS cross-validation scales the whole data set before splitting it, so its scores can be slightly optimistic.
+* The tests for a vector-space element recogniser are skipped, because that module is not in this repository yet.
+* The mapping tab does not subtract the background, so map values include it. The code can do it (`MappingProcessor` with a `baseline_als` step), but the tab has no control for it yet.
+* For a map, name files with their position and give the pattern, for example `x(\d+)_y(\d+)`. Without a pattern, files are placed in alphabetical order, so `map_10` comes before `map_2`.
+* Wavelengths are compared as they are. Use the same convention, air or vacuum, for your spectra and your line database.
+* Baseline settings depend on how many points your spectrum has, so check the preview.
 
-## Setup and Installation
+## Planned
 
-**Prerequisites:**
+Vector-space element recognition, Saha-Boltzmann plots, calibration curves, and more baseline methods (rubberband, SNIP).
 
-*   Python (3.9 or newer recommended)
-*   `pip` (Python package installer)
+## Install and run
 
-**Installation Steps:**
-
-1.  **Clone the repository (or download the source code):**
-    ```bash
-    git clone https://github.com/your_org/Team404_LIBS_Analysis.git
-    cd Team404_LIBS_Analysis
-    ```
-
-2.  **Create a virtual environment (recommended):**
-    ```bash
-    python -m venv venv
-    # On Windows
-    venv\Scripts\activate
-    # On macOS/Linux
-    source venv/bin/activate
-    ```
-
-3.  **Install dependencies:**
-    ```bash
-    pip install -r requirements.txt
-    ```
-
-4.  **Prepare Spectral Line Databases (User Responsibility):**
-    *   **SQLite:** If you have a NIST ASD (or similar) database in SQLite format (e.g., `nist_asd.db`), place it in a known location. You will configure the path to this database within the software (File > Preferences > Paths).
-    *   **CSV Files:** Alternatively, you can organize NIST (or similar) data into a directory structure of CSV files (e.g., `nist_data_folder/Fe/Fe_I.csv`). You will configure the path to the parent directory (`nist_data_folder`) in the software preferences.
-    *   **The software does NOT include any database scraping tools or pre-packaged databases.**
-
-## Running the Application
-
-Once dependencies are installed and your virtual environment is active:
+You need Python 3.9 or newer.
 
 ```bash
+git clone https://github.com/TheTeam404/Sparcnyx-1.1.git
+cd Sparcnyx-1.1
+python -m venv venv
+source venv/bin/activate      # on Windows: venv\Scripts\activate
+pip install -r requirements.txt
 python team404/main.py
+```
+
+## Try it with example data
+
+```bash
+python examples/make_synthetic_data.py
+```
+
+This writes a synthetic spectrum, a small map and a matching line database to `examples/synthetic_data/`. Then, in the app:
+
+1. **File > New Project**, and import `spectrum.txt` in the Project & Data tab.
+2. In Preprocessing, add the ALS baseline step and apply it.
+3. In Peak Analysis, detect peaks. You should get seven.
+4. In Elemental ID, add `lines.csv` as a database, match its columns in the dialog, and identify the peaks as Mg, Ca and Al.
+5. In 2D Mapping, import the `map` folder, set 12 x 8 points and the pattern `x(\d+)_y(\d+)`, and make a map at 393.366 nm. A bright rectangle should appear.
+
+## Line database format
+
+A CSV file, or an SQLite file with one table per element and ion stage, such as `Ca_II`. It needs a wavelength, an element and an ion stage column. Boltzmann plots also need Aki, the upper energy in eV and the upper statistical weight. No database is included.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The guides in `docs/` describe the full design, including parts that are only planned.
+
+## Licence
+
+No licence has been chosen yet. Please ask the authors before reusing the code.
