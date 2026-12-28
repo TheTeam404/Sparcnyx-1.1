@@ -9,6 +9,7 @@ import logging
 from typing import List, Dict, Tuple, Callable, Optional, Any
 import numpy as np
 import re
+from scipy.integrate import trapezoid  # newer NumPy versions have no np.trapz
 from scipy.interpolate import griddata # For potential map interpolation
 from scipy.optimize import curve_fit
 from scipy.signal import savgol_filter # For Savitzky-Golay filter
@@ -126,7 +127,7 @@ def _fit_voigt_for_map(
         
         # For area, integrate the fitted function numerically
         fitted_curve_roi = _voigt_function_for_scipy(wl_roi, *popt)
-        area = np.trapz(fitted_curve_roi, wl_roi) if len(wl_roi) > 1 else amplitude # Fallback
+        area = trapezoid(fitted_curve_roi, wl_roi) if len(wl_roi) > 1 else amplitude # Fallback
 
         return {"amplitude": amplitude, "area": area, "center": center, "sigma_g": sigma_g, "gamma_l": gamma_l}
 
@@ -167,7 +168,7 @@ def get_intensity_by_peak_area(
         logger.warning(f"Not enough points for area integration for {spectrum.spectrum_id} at {target_wavelength:.2f} nm with window {integration_window_nm} nm.")
         return None
     try:
-        area = np.trapz(intensities[roi_indices], wavelengths[roi_indices])
+        area = trapezoid(intensities[roi_indices], wavelengths[roi_indices])
         return float(area)
     except Exception as e:
         logger.warning(f"Could not get peak area for {spectrum.spectrum_id} at {target_wavelength:.2f} nm: {e}")

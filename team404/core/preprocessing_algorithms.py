@@ -9,6 +9,7 @@ import logging
 import numpy as np
 from scipy.signal import savgol_filter, medfilt
 from scipy.ndimage import gaussian_filter1d
+from scipy.integrate import trapezoid  # newer NumPy versions have no np.trapz
 from scipy.interpolate import interp1d
 from scipy import sparse
 from scipy.sparse.linalg import spsolve
@@ -330,7 +331,7 @@ def normalize_to_area(intensities: np.ndarray, wavelengths: Optional[np.ndarray]
     area: float
     if wavelengths is not None:
         wl = _validate_intensity_array(wavelengths, "Wavelengths for normalize_to_area", ensure_non_empty=False)
-        if wl.size == y.size and y.size > 1: area = np.trapz(y, wl)
+        if wl.size == y.size and y.size > 1: area = trapezoid(y, wl)
         elif y.size == 1: area = y[0] # Area of single point is its value
         else: 
             logger.warning("Mismatched/invalid wavelengths for area norm; using sum of intensities.")

@@ -7,6 +7,7 @@ Focuses on robust Voigt profile fitting.
 
 import logging
 import numpy as np
+from scipy.integrate import trapezoid  # newer NumPy versions have no np.trapz
 from scipy.signal import find_peaks
 from scipy.optimize import curve_fit
 from scipy.special import voigt_profile
@@ -185,7 +186,7 @@ def fit_peak_voigt(
                 peak.lorentzian_gamma_nm = result.params['gamma'].value
                 peak.voigt_fwhm_nm = result.params['fwhm'].value
                 y_model_peak_only = result.eval(x=x_fit)
-                peak.peak_area = np.trapz(y_model_peak_only, x_fit)
+                peak.peak_area = trapezoid(y_model_peak_only, x_fit)
                 y_fit_sub = y_fit - local_baseline_estimate; var_yfs = np.var(y_fit_sub) if len(y_fit_sub)>1 else 1.0
                 peak.fit_r_squared = 1 - result.redchi / var_yfs if var_yfs > 1e-12 else (0.0 if result.redchi > 1e-9 else 1.0)
                 peak.fit_model_type = "Voigt (lmfit)"
@@ -217,7 +218,7 @@ def fit_peak_voigt(
             peak.gaussian_sigma_nm = fitted_sigma_g; peak.lorentzian_gamma_nm = fitted_gamma_l
             peak.voigt_fwhm_nm = _fwhm_voigt_approx(peak.gaussian_sigma_nm, peak.lorentzian_gamma_nm)
             y_model_peak_only = _voigt_scipy_numerical(x_fit, popt[0], popt[1], popt[2], popt[3])
-            peak.peak_area = np.trapz(y_model_peak_only, x_fit)
+            peak.peak_area = trapezoid(y_model_peak_only, x_fit)
             y_model_total = _voigt_scipy_numerical_with_offset(x_fit, *popt)
             residuals = y_fit - y_model_total; ss_res = np.sum(residuals**2); ss_tot = np.sum((y_fit - np.mean(y_fit))**2)
             peak.fit_r_squared = 1-(ss_res/ss_tot) if ss_tot>1e-12 else (0.0 if ss_res>1e-9 else 1.0)
