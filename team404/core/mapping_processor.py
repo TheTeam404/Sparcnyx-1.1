@@ -16,6 +16,7 @@ from scipy.special import voigt_profile # For Voigt fitting
 
 # Import data models and other core components
 from .data_models import LIBSpectrum, ElementalMapData, ProcessingStep
+from .preprocessing_algorithms import baseline_als
 
 logger = logging.getLogger(__name__)
 
@@ -28,37 +29,14 @@ IntensityExtractionMethod = Callable[[LIBSpectrum, float, Dict[str, Any]], Optio
 
 def _apply_baseline_als(intensities: np.ndarray, **params) -> np.ndarray:
     """
-    Applies Asymmetric Least Squares (ALS) baseline correction.
-    Simplified version. A robust version would be in preprocessing_algorithms.py.
+    Applies the same ALS baseline correction as the Preprocessing tab.
     """
-    lam = params.get("lambda", 1e5)
-    p = params.get("p", 0.01)
-    niter = params.get("niter", 10)
-    
-    L = len(intensities)
-    D = np.diff(np.eye(L), 2)
-    # Pad D to have L columns if L is small (e.g., L < 3 for n=2 diff)
-    if L < 3: # Simplified handling for very short arrays
-        if L == 1: return intensities # No baseline for single point
-        if L == 2: D_padded = np.zeros((1,2)) # Effectively no smoothing for 2 points
-        else: D_padded = np.zeros((L-2,L)) # Should not happen if L < 3
-    else:
-        D_padded = lam * D.T @ D
-
-    w = np.ones(L)
-    baseline_corrected_intensities = intensities.copy() # Operate on a copy
-
-    for _ in range(niter):
-        W = np.diag(w)
-        try:
-            Z = W + D_padded
-            z = np.linalg.solve(Z, w * baseline_corrected_intensities)
-            w = p * (baseline_corrected_intensities > z) + (1 - p) * (baseline_corrected_intensities < z)
-        except np.linalg.LinAlgError:
-            logger.warning("Singular matrix in ALS, returning original intensities for this step.")
-            return intensities # Return original if solver fails
-            
-    return baseline_corrected_intensities - z
+    if len(intensities) < 3: # Too short for a second difference
+        return intensities
+    corrected, _ = baseline_als(
+        intensities, lam=params.get("lambda", 1e5), p=params.get("p", 0.01), niter=params.get("niter", 10)
+    )
+    return corrected
 
 
 def _apply_savgol_filter(intensities: np.ndarray, **params) -> np.ndarray:
