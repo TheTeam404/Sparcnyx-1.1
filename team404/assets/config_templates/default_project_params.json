@@ -1,0 +1,92 @@
+{
+  "project_name": "Untitled LIBS Project",
+  "project_version": "1.0",
+  "creation_date": null,
+  "last_modified_date": null,
+  "data_files": [],
+  "preprocessing_pipeline": [],
+  "peak_detection_params": {
+    "method": "scipy_find_peaks",
+    "scipy_find_peaks": {
+      "height": null,
+      "threshold": null,
+      "distance": 10,
+      "prominence": 0.1,
+      "width": null,
+      "rel_height": 0.5
+    },
+    "derivative_based": {
+      "sg_window": 5,
+      "sg_order": 2,
+      "derivative_order": 2,
+      "threshold_factor": 3.0
+    }
+  },
+  "peak_fitting_params": {
+    "fit_profile": "voigt",
+    "voigt_bounds": {
+      "center_offset_nm": 0.2,
+      "amplitude_min_factor": 0.1,
+      "amplitude_max_factor": 2.0,
+      "sigma_g_min_nm": 0.001,
+      "sigma_g_max_nm": 0.5,
+      "sigma_l_min_nm": 0.001,
+      "sigma_l_max_nm": 0.5
+    },
+    "initial_guess_sigma_g_nm": 0.05,
+    "initial_guess_sigma_l_nm": 0.05
+  },
+  "elemental_id_params": {
+    "database_type": "sqlite",
+    "sqlite_db_path": null,
+    "csv_data_directory": null,
+    "wavelength_tolerance_nm": 0.1,
+    "selected_elements": ["All"],
+    "min_relative_intensity_threshold": 0,
+    "min_aki_threshold": 0
+  },
+  "quantitative_params": {
+    "boltzmann_plot": {
+      "selected_lines_for_temp": [],
+      "kb_evk": 8.617333262145e-5,
+      "kb_cmk": 0.69503476
+    }
+  },
+  "mapping_params": {
+    "map_data_source_type": null,
+    "map_folder_path": null,
+    "map_single_file_path": null,
+    "map_dimensions": {
+      "x_points": 0,
+      "y_points": 0
+    },
+    "coordinate_parsing_pattern": "x(\\d+)_y(\\d+)",
+    "selected_lines_for_map": [],
+    "map_intensity_quantification": "peak_height",
+    "map_integration_window_nm": 0.2,
+    "map_visualization": {
+      "colormap": "viridis",
+      "interpolation": "none",
+      "smoothing_sigma": 0
+    }
+  },
+  "chemometrics_params": {
+    "pca": {
+      "n_components": 3,
+      "scale_data": true
+    },
+    "pls": {
+      "n_components": 2,
+      "scale_data": true
+    },
+    "common_preprocessing": {
+        "interpolate": true,
+        "interpolation_step_nm": 0.01,
+        "baseline_method": "als",
+        "als_lambda": 100000,
+        "als_p": 0.01,
+        "normalization_method": "snv"
+    }
+  },
+  "user_notes": ""
+}
