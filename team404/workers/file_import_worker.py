@@ -34,7 +34,7 @@ class FileImportWorker(BaseWorker):
                  import_parameters: Dict[str, Any], # Params for load_spectrum_from_file
                  parse_coords_from_filename_pattern: Optional[str] = None, # Regex
                  *args, **kwargs):
-        """
+        r"""
         Args:
             filepaths_to_import: List of absolute filepaths to import.
             import_parameters: Dictionary of parameters to pass to `load_spectrum_from_file`
@@ -119,8 +119,8 @@ class FileImportWorker(BaseWorker):
                         if y_coord is not None: meta['parsed_y_coord'] = y_coord
 
                     spectrum_obj = LIBSpectrum(
-                        wavelengths=wl,
-                        intensities=inten,
+                        raw_wavelengths=wl,
+                        raw_intensities=inten,
                         filename=filename,
                         metadata=meta,
                         x_coord=x_coord,

@@ -231,7 +231,7 @@ def train_classifier_model(X_matrix, y_labels, model_type='lda', scale_data=True
     if model_type_lower == 'lda': 
         model = LinearDiscriminantAnalysis(**kwargs)
     elif model_type_lower == 'svm': 
-        model = cuSVC(probability=True, **kwargs) if _CUML_AVAILABLE else SVC(probability=True, **kwargs)
+        model = cuSVC(probability=True, **kwargs) if _CUML_AVAILABLE else SVC(**kwargs) # class probabilities are not used
     elif model_type_lower == 'knn': 
         model = cuKNeighborsClassifier(**kwargs) if _CUML_AVAILABLE else KNeighborsClassifier(**kwargs)
     elif model_type_lower == 'randomforest': 

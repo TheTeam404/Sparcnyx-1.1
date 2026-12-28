@@ -511,40 +511,14 @@ class PeakAnalysisTab(BaseTab):
 
     def _update_ui_for_active_spectrum(self):
         active_spectrum = self.get_active_spectrum()
-        print(f"\n--- _update_ui_for_active_spectrum CALLED (PeakAnalysisTab) ---")
-
-        enable_actions = False
-        if active_spectrum:
-            print(f"  Active Spectrum ID: {active_spectrum.spectrum_id}, Filename: {active_spectrum.filename}")
-            is_valid_proc = active_spectrum.is_valid_for_processing()
-            print(f"  Is Valid for Processing: {is_valid_proc}")
-            enable_actions = is_valid_proc
-        else:
-            print("  No active spectrum.")
-
-        has_peaks = False
-        if active_spectrum and enable_actions:
-            print(f"  Checking peaks for {active_spectrum.spectrum_id}:")
-            if hasattr(active_spectrum, 'peaks') and active_spectrum.peaks is not None:
-                print(f"    active_spectrum.peaks exists, type: {type(active_spectrum.peaks)}, len: {len(active_spectrum.peaks)}")
-                has_peaks = bool(active_spectrum.peaks)
-            else:
-                print(f"    active_spectrum.peaks attribute missing or is None.")
-        
-        print(f"  Final enable_actions: {enable_actions}")
-        print(f"  Final has_peaks: {has_peaks}")
+        enable_actions = bool(active_spectrum and active_spectrum.is_valid_for_processing())
+        has_peaks = bool(enable_actions and active_spectrum.peaks)
 
         self.run_detection_button.setEnabled(enable_actions)
         self.run_fitting_button.setEnabled(has_peaks)
         self.clear_all_peaks_button.setEnabled(has_peaks)
         
-        if hasattr(self, 'export_peaks_button'):
-            print(f"  Setting export_peaks_button enabled state to: {has_peaks}")
-            self.export_peaks_button.setEnabled(has_peaks)
-        else:
-            # This case should ideally not happen if _init_ui is correct
-            print(f"  WARNING: self.export_peaks_button attribute does not exist!")
-            
+        self.export_peaks_button.setEnabled(has_peaks)
         self.fit_selected_button.setEnabled(has_peaks and bool(self.peaks_table.selectionModel().selectedRows()))
         
         # Plot updates / table population
@@ -568,7 +542,6 @@ class PeakAnalysisTab(BaseTab):
             if self.peaks_table.rowCount() > 0: # Only clear if not already empty
                  self._populate_peaks_table(None)
             # self.request_plot_update_signal.emit({"action": "clear_plot"})
-        print(f"--- _update_ui_for_active_spectrum END ---\n")
 
 
     def on_tab_selected(self):

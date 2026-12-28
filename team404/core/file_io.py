@@ -15,7 +15,6 @@ import re
 from pathlib import Path
 from typing import Tuple, List, Dict, Any, Optional, Union
 import collections
-from typing_extensions import runtime
 
 import numpy as np
 

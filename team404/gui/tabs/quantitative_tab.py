@@ -207,7 +207,7 @@ class QuantitativeTab(BaseTab):
         self.selected_lines_for_boltzmann_data = []
         selected_indices = self.identified_peaks_table.selectionModel().selectedRows()
         
-        highlights_wl = []
+        highlights = []
         species_set = set()
 
         for model_index in selected_indices:
@@ -215,13 +215,16 @@ class QuantitativeTab(BaseTab):
             item_data = self.identified_peaks_table.item(row_idx, 0).data(Qt.UserRole)
             if item_data:
                 self.selected_lines_for_boltzmann_data.append(item_data)
-                if item_data.get("wavelength_nm"): highlights_wl.append(item_data["wavelength_nm"])
+                if item_data.get("wavelength_nm"): highlights.append({
+                    "wavelength": item_data["wavelength_nm"],
+                    "label": f"{item_data.get('element') or '?'} {item_data.get('ion_stage') or ''}".strip()
+                })
                 
                 el, stage = item_data.get("element"), item_data.get("ion_stage")
                 if el and stage: species_set.add(f"{el} {stage}")
 
         self.run_boltzmann_button.setEnabled(len(self.selected_lines_for_boltzmann_data) >= 2)
-        self.request_boltzmann_line_highlights_signal.emit(highlights_wl)
+        self.request_boltzmann_line_highlights_signal.emit(highlights)
 
         if not self.selected_lines_for_boltzmann_data:
              self.info_label.setText("Select lines of the *same element and ionization stage* "

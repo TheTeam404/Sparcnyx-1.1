@@ -10,9 +10,8 @@ such as "About" information, preferences, error messages, etc.
 # Import dialog classes to make them easily accessible from the gui.dialogs namespace
 from .about_dialog import AboutDialog
 from .preferences_dialog import PreferencesDialog
-# from .preferences_dialog import PreferencesDialog # To be created
-# from .file_format_dialog import FileFormatDialog # To be created
-# from .error_dialog import ErrorDialog # To be created
+from .file_format_dialog import FileFormatDialog
+from .error_dialog import ErrorDialog
 
 __all__ = [
     "AboutDialog",
