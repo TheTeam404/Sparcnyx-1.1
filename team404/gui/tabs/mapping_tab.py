@@ -378,14 +378,12 @@ class MappingTab(BaseTab):
         try:
             pipeline_for_map_spectra: List[ProcessingStep] = [] 
 
-            # --- MODIFIED: Removed filename_coord_pattern from constructor call ---
             self.current_map_processor = MappingProcessor(
                 spectra_collection=self.map_spectra_collection,
                 map_dimensions=self.map_dimensions,
+                filename_coord_pattern=self.coord_filename_pattern_edit.text().strip() or None,
                 preprocessing_pipeline=pipeline_for_map_spectra 
             )
-            # --- END MODIFICATION ---
-
             nx, ny = self.current_map_processor.num_x_points, self.current_map_processor.num_y_points
             self.data_load_status_label.setText(
                 f"Map processor initialized. Effective grid: {nx}x{ny}.\n"

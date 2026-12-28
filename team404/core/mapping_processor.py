@@ -240,10 +240,12 @@ class MappingProcessor:
                             s.y_coord = float(match.group(2))
                             all_x.add(s.x_coord)
                             all_y.add(s.y_coord)
-                        else:
-                            logger.warning(f"Could not parse coordinates from filename: {s.filename}")
             except re.error as e:
                 raise ValueError(f"Invalid regex for coordinate parsing: {e}") from e
+            unread = sum(s.x_coord is None or s.y_coord is None for s in self.spectra_collection)
+            if unread: # Without this the points would silently be missing from the map
+                raise ValueError(f"Could not read coordinates from {unread} of {len(self.spectra_collection)} "
+                                 f"file names with pattern '{self.filename_coord_pattern}'.")
         else:
             logger.info("Assigning grid coordinates based on order and map dimensions.")
             if len(self.spectra_collection) != self.num_x_points * self.num_y_points:
@@ -326,18 +328,8 @@ class MappingProcessor:
         if not self.spectra_collection:
             return None
 
-        # Calculate squared Euclidean distance for all spectra
-        distances = [
-            (s.x_coord - x_coord)**2 + (s.y_coord - y_coord)**2
-            for s in self.spectra_collection if s.x_coord is not None and s.y_coord is not None
-        ]
-
-        if not distances:
-            return None # No spectra with valid coordinates
-
-        # Find the index of the minimum distance
-        min_distance_index = np.argmin(distances)
-        return self.spectra_collection[min_distance_index]
+        placed = [s for s in self.spectra_collection if s.x_coord is not None and s.y_coord is not None]
+        return min(placed, key=lambda s: (s.x_coord - x_coord)**2 + (s.y_coord - y_coord)**2, default=None)
 
     def generate_elemental_map(
         self,
