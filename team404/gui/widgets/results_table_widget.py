@@ -125,6 +125,8 @@ class ResultsTableWidget(QTableWidget):
         for row_idx, row_data_dict in enumerate(data):
             for col_idx, header_key in enumerate(headers):
                 value = row_data_dict.get(header_key)
+                if isinstance(value, np.generic): # Qt shows an empty cell for NumPy numbers
+                    value = value.item()
                 
                 # Create QTableWidgetItem; handle numeric types for proper sorting
                 item: QTableWidgetItem

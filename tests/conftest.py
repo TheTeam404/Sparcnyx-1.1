@@ -20,9 +20,9 @@ def synthetic_spectrum():
 
 @pytest.fixture
 def csv_line_db(tmp_path):
-    root = tmp_path / "csv_lines"
-    write_line_database(root)
-    return root
+    path = tmp_path / "lines.csv"
+    write_line_database(path)
+    return path
 
 
 @pytest.fixture

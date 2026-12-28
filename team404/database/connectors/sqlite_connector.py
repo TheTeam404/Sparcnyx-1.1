@@ -19,7 +19,8 @@ class SQLiteConnector(BaseConnector):
         # ... (this method is unchanged) ...
         if self._is_connected and self.conn: return True
         try:
-            self.conn = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True); self.conn.row_factory = sqlite3.Row
+            # Opened in the main thread but searched from a worker thread, one at a time.
+            self.conn = sqlite3.connect(f"file:{self.db_path}?mode=ro", uri=True, check_same_thread=False); self.conn.row_factory = sqlite3.Row
             self.cursor = self.conn.cursor(); self.cursor.execute("SELECT name FROM sqlite_master WHERE type='table';")
             self.available_tables = [row[0] for row in self.cursor.fetchall()]
             if not self.available_tables: raise ConnectionError("SQLite database contains no tables.")
@@ -69,19 +70,15 @@ class SQLiteConnector(BaseConnector):
                     elements_filter: Optional[List[str]] = None) -> List[Dict[str, Any]]:
         # ... (this method is unchanged) ...
         if not self.is_connected() or not self.cursor: return []
-        wl_col = self.column_mapping.get('wavelength_nm'); el_col = self.column_mapping.get('element')
+        wl_col = self.column_mapping.get('wavelength_nm')
         if not wl_col: logger.warning("Query failed: 'wavelength_nm' is not mapped."); return []
         results: List[Dict[str, Any]] = []; wl_min = wavelength_center - tolerance_nm; wl_max = wavelength_center + tolerance_nm
         for table_name in self.available_tables:
             try:
                 query = f'SELECT * FROM "{table_name}" WHERE "{wl_col}" BETWEEN ? AND ?'; params: List[Any] = [wl_min, wl_max]
-                if elements_filter and el_col:
-                    # This logic could be improved to only query relevant tables, but it works for filtering.
-                    placeholders = ', '.join('?' for _ in elements_filter)
-                    query += f' AND "{el_col}" IN ({placeholders})'; params.extend(elements_filter)
                 self.cursor.execute(query, tuple(params))
                 for row in self.cursor.fetchall():
-                    if line_data := self._row_to_dict(row): results.append(line_data)
+                    if (line_data := self._row_to_dict(row)) and self._passes_filter(line_data, elements_filter): results.append(line_data)
             except sqlite3.Error as e:
                 logger.error(f"Error querying table {table_name} in SQLite DB: {e}"); continue
         return results

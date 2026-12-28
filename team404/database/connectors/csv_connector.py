@@ -71,17 +71,14 @@ class CSVConnector(BaseConnector):
                     elements_filter: Optional[List[str]] = None) -> List[Dict[str, Any]]:
         # ... (this method is unchanged) ...
         if not self.is_connected() or self.data is None: return []
-        wl_col = self.column_mapping.get('wavelength_nm'); el_col = self.column_mapping.get('element')
+        wl_col = self.column_mapping.get('wavelength_nm')
         if not wl_col or wl_col not in self.data.columns: logger.warning(f"Query failed: Wavelength column '{wl_col}' not in CSV."); return []
         
         self.data[wl_col] = pd.to_numeric(self.data[wl_col], errors='coerce')
         wl_min = wavelength_center - tolerance_nm; wl_max = wavelength_center + tolerance_nm
         mask = self.data[wl_col].between(wl_min, wl_max)
-        if elements_filter and el_col and el_col in self.data.columns:
-            element_mask = self.data[el_col].astype(str).str.lower().isin([el.lower() for el in elements_filter])
-            mask &= element_mask
         filtered_df = self.data[mask]
-        results = [line_data for _, row in filtered_df.iterrows() if (line_data := self._row_to_dict(row))]
+        results = [line_data for _, row in filtered_df.iterrows() if (line_data := self._row_to_dict(row)) and self._passes_filter(line_data, elements_filter)]
         return results
         
     def _row_to_dict(self, row: pd.Series) -> Optional[Dict[str, Any]]:

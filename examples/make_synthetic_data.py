@@ -5,7 +5,7 @@
 This writes to examples/synthetic_data/:
   spectrum.txt   one spectrum: known lines on a curved background, with noise
   map/           a 12 x 8 map with a bright rectangle in Ca II at 393.366 nm
-  line_database/ the matching line list, as CSV files
+  lines.csv      the matching line list
 
 Nothing here is a measurement. The wavelengths are those of well-known lines;
 the transition data and intensities are round numbers chosen for testing.
@@ -67,14 +67,11 @@ def make_map(nx, ny, seed=7):
                                       + rng.normal(0.0, 1.0, wavelengths.size))
 
 
-def write_line_database(root):
-    for element, stage in SPECIES:
-        folder = Path(root) / element
-        folder.mkdir(parents=True, exist_ok=True)
-        with open(folder / f"{element}_{stage}.csv", "w", newline="") as f:
-            writer = csv.writer(f)
-            writer.writerow(COLUMNS)
-            writer.writerows(line for line in LINES if (line[1], line[2]) == (element, stage))
+def write_line_database(path):
+    with open(path, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(COLUMNS)
+        writer.writerows(LINES)
 
 
 def write_spectrum(path, wavelengths, intensities):
@@ -89,7 +86,7 @@ def main():
     write_spectrum(out / "spectrum.txt", wavelengths, intensities)
     for x, y, wl, inten in make_map(12, 8):
         write_spectrum(out / "map" / f"map_x{x}_y{y}.txt", wl, inten)
-    write_line_database(out / "line_database")
+    write_line_database(out / "lines.csv")
     print(f"Wrote synthetic data to {out}")
 
 

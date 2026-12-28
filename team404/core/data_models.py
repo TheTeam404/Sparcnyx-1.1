@@ -82,8 +82,10 @@ class ElementalLine:
         self.user_db_notes = user_db_notes
 
     def __repr__(self) -> str:
+        aki = f"{self.Aki:.2e}" if self.Aki is not None else "N/A"
+        ek_ev = f"{self.Ek_ev:.2f}" if self.Ek_ev is not None else "N/A"
         return (f"ElementalLine({self.element} {self.ion_stage} @ {self.wavelength_nm:.3f} nm, "
-                f"Aki={self.Aki:.2e if self.Aki else 'N/A'}, Ek_ev={self.Ek_ev:.2f if self.Ek_ev else 'N/A'})")
+                f"Aki={aki}, Ek_ev={ek_ev})")
 
     def to_dict(self) -> Dict[str, Any]:
         return self.__dict__

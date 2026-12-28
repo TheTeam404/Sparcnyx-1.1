@@ -17,6 +17,7 @@ import numpy as np
 from .base_tab import BaseTab
 from ...core.data_models import LIBSpectrum, Peak, LIBSProject, ElementalLine
 from ...database.database_manager import DatabaseManager
+from ..widgets.results_table_widget import ResultsTableWidget
 from ..dialogs.database_mapper_dialog import DatabaseMapperDialog
 from ..dialogs.nist_search_dialog import NISTSearchDialog
 from ..dialogs.manual_line_entry_dialog import ManualLineEntryDialog
@@ -135,7 +136,7 @@ class ElementalIdTab(BaseTab):
         controls_layout.addStretch(); controls_widget_scroll.setWidget(controls_widget); main_splitter.addWidget(controls_widget_scroll)
 
         results_widget = QWidget(); results_layout = QVBoxLayout(results_widget)
-        self.results_table = QTableWidget(); self.results_table.setEditTriggers(QTableWidget.NoEditTriggers); self.results_table.setSelectionBehavior(QAbstractItemView.SelectRows)
+        self.results_table = ResultsTableWidget(); self.results_table.setEditTriggers(QTableWidget.NoEditTriggers); self.results_table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self.results_table.setAlternatingRowColors(True); self.results_table.itemSelectionChanged.connect(self._on_result_table_selection_change)
         self.results_table.setColumnCount(10); self.results_table.setHorizontalHeaderLabels(["Exp. λ (nm)", "DB λ (nm)", "Δλ (nm)", "Element", "Stage", "Aki (s⁻¹)", "E_k", "Rel.Int.(DB)", "Source", "DB ID/Notes"])
         results_layout.addWidget(QLabel("Identification Results:")); results_layout.addWidget(self.results_table)
@@ -153,9 +154,7 @@ class ElementalIdTab(BaseTab):
         
     def _get_selected_elements_for_query(self) -> Optional[List[str]]:
         selected_items = self.element_list_widget.selectedItems()
-        if not selected_items and self.element_list_widget.count() > 0:
-            return [self.element_list_widget.item(i).text() for i in range(self.element_list_widget.count())]
-        return [item.text() for item in selected_items]
+        return [item.text() for item in selected_items] or None # Nothing selected means no filter
 
     def _add_database(self):
         file_path, _ = QFileDialog.getOpenFileName(self, "Select Database File", "", "Database Files (*.csv *.txt *.db *.sqlite);;All Files (*)")

@@ -38,6 +38,15 @@ class BaseConnector(ABC):
         """
         raise NotImplementedError
 
+    @staticmethod
+    def _passes_filter(line: Dict[str, Any], elements_filter: Optional[List[str]]) -> bool:
+        """The filter holds elements ("Ca") or species as the app lists them ("Ca II")."""
+        if not elements_filter:
+            return True
+        element = str(line.get("element")).strip().lower()
+        species = f"{element} {str(line.get('ion_stage')).strip().lower()}"
+        return any(f.strip().lower() in (element, species) for f in elements_filter)
+
     @abstractmethod
     def query_lines(self, wavelength_center: float, tolerance_nm: float,
                     elements_filter: Optional[List[str]] = None) -> List[Dict[str, Any]]:

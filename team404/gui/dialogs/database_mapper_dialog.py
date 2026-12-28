@@ -29,6 +29,7 @@ SOFTWARE_FIELDS = [
     {"name": "Ek_ev", "label": "Upper Energy (Ek) in eV", "required": False, "tooltip": "Optional: Upper energy level in electron-volts. Needed for Boltzmann plots."},
     {"name": "gk", "label": "Upper Stat. Weight (gk)", "required": False, "tooltip": "Optional: Statistical weight of the upper energy level. Needed for Boltzmann plots."},
     {"name": "Ei_ev", "label": "Lower Energy (Ei) in eV", "required": False, "tooltip": "Optional: Lower energy level in electron-volts."},
+    {"name": "intensity_db_str", "label": "Relative Intensity", "required": False, "tooltip": "Optional: Relative intensity listed in the database."},
     {"name": "gi", "label": "Lower Stat. Weight (gi)", "required": False, "tooltip": "Optional: Statistical weight of the lower energy level."},
 ]
 
